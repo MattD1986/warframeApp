@@ -1,3 +1,5 @@
+import "../styles/ProgressBar.css"
+
 interface ProgressBarProps {
   completed: number;
   total: number;

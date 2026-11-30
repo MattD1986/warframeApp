@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { CategoryStat, isPrimeCompleted } from '../hooks/usePrimeTracker';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
 import { BucketCategory, PrimeItem, UserProgressMap } from '../types/warframe';
@@ -9,7 +9,6 @@ import { ChecklistToolbar, CompletionFilter } from './ChecklistToolbar';
 import { PrimeGrid } from './PrimeGrid';
 import { ComponentRelicGroup, RelicTopPanel } from './RelicTopPanel';
 import { scrollToTop } from '../utils/scroll';
-import { pickRandomWelcomeBackground } from '../utils/welcomBackground';
 import '../styles/ChecklistView.css';
 
 
@@ -56,13 +55,6 @@ export function ChecklistView({
     useState<CompletionFilter>('incomplete');
   const [panelSelection, setPanelSelection] =
     useState<RelicPanelSelection | null>(null);
-  const [backgroundUrl] = useState<string | undefined>(() =>
-    pickRandomWelcomeBackground(),
-  );
-
-  const checklistPageStyle: CSSProperties | undefined = backgroundUrl
-    ? ({ '--checklist-bg-image': `url("${backgroundUrl}")` } as CSSProperties)
-    : undefined;
 
   function handleSelectPartRelics(partName: string, relics: RelicDropInfo[]) {
     setPanelSelection({
@@ -120,7 +112,7 @@ export function ChecklistView({
   }, [items, activeTab, trimmedQuery, isSearching, statusFilter, progress]);
 
   return (
-    <div className="checklist-page" style={checklistPageStyle}>
+    <div className="checklist-page">
       <div className="checklist-container">
         <ChecklistHeader
           completedPrimes={completedPrimes}
