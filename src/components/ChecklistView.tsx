@@ -1,6 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { CategoryStat, isPrimeCompleted } from '../hooks/usePrimeTracker';
-import '../styles/checklist.css';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
 import { BucketCategory, PrimeItem, UserProgressMap } from '../types/warframe';
 import { getRelicsForPart } from '../utils/relicLookup';
@@ -11,6 +10,8 @@ import { PrimeGrid } from './PrimeGrid';
 import { ComponentRelicGroup, RelicTopPanel } from './RelicTopPanel';
 import { scrollToTop } from '../utils/scroll';
 import { pickRandomWelcomeBackground } from '../utils/welcomBackground';
+import '../styles/ChecklistView.css';
+
 
 type RelicPanelSelection =
   | {

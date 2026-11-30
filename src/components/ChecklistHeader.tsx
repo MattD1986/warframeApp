@@ -1,4 +1,4 @@
-import '../styles/CheckListHeader.css';
+import '../styles/ChecklistHeader.css';
 
 interface ChecklistHeaderProps {
   completedPrimes: number;
