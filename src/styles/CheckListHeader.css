@@ -1,0 +1,19 @@
+.checklist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.checklist-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.checklist-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #94a3b8;
+}

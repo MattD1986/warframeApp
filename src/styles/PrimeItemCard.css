@@ -1,0 +1,123 @@
+.prime-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prime-card--complete {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(30, 41, 59, 0.75);
+}
+
+.prime-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.prime-card-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.prime-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.prime-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vault-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.vault-badge--vaulted {
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+}
+
+.vault-badge--available {
+  background: rgba(52, 211, 153, 0.14);
+  color: #34d399;
+}
+
+.complete-all-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.complete-all-btn--done {
+  border-color: #34d399;
+  color: #34d399;
+}
+
+.parts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid #334155;
+  padding-top: 10px;
+}
+
+.prime-name-btn {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.22rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid #fbbf24;
+  background: #fbbf24;
+  background-color: #fbbf24;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease,
+    transform 0.12s ease;
+}
+
+.prime-name-btn .prime-name {
+  margin: 0;
+  color: #0f172a;
+}
+
+.prime-name-btn:hover,
+.prime-name-btn:focus-visible {
+  background: #f59e0b;
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.prime-name-btn:active {
+  transform: translateY(1px);
+}
+
+.prime-name-btn:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}

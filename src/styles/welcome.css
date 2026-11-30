@@ -1,0 +1,201 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #0f172a;
+}
+
+.welcome-page {
+  min-height: 100vh;
+  background-color: #0f172a;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.72) 0%,
+      rgba(15, 23, 42, 0.84) 55%,
+      rgba(15, 23, 42, 0.94) 100%
+    ),
+    var(--welcome-bg-image, none),
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(251, 191, 36, 0.08) 0%,
+      rgba(15, 23, 42, 0.96) 72%
+    );
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 540px;
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  backdrop-filter: blur(6px);
+}
+
+.welcome-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.welcome-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.welcome-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.welcome-loading,
+.welcome-error {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+/* SyncStatusCard */
+.status-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+}
+
+.status-timestamp {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.status-warning {
+  margin: 0;
+  font-size: 12px;
+  color: #fbbf24;
+}
+
+/* ProgressBar */
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #1e293b;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #34d399;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+/* Category Breakdown Accordion */
+.breakdown-toggle {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.breakdown-toggle:hover {
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #1e293b;
+  padding-top: 12px;
+}
+
+/* Actions */
+.welcome-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  flex: 1;
+  min-width: 180px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #fbbf24;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
