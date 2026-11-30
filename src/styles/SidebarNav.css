@@ -1,14 +1,19 @@
 .sidebar-nav {
   width: 220px;
   flex-shrink: 0;
-  height: 100%;
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+  margin: 20px 0 20px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 20px 14px;
   box-sizing: border-box;
   background: rgba(15, 23, 42, 0.78);
-  border-right: 1px solid rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(12px);
 }
 
