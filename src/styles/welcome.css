@@ -199,3 +199,21 @@ body,
   font-weight: 600;
   cursor: pointer;
 }
+
+.welcome-backup-actions {
+  margin-top: 10px;
+}
+
+.welcome-backup-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.welcome-backup-status--success {
+  color: #34d399;
+}
+
+.welcome-backup-status--error {
+  color: #f87171;
+}

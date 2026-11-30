@@ -18,6 +18,8 @@ export function App() {
         lastUpdated={tracker.lastUpdated}
         warning={tracker.warning}
         error={tracker.error}
+        progress={tracker.progress}
+        onImportProgress={tracker.importProgress}
         onEnterTracker={() => setHasEnteredTracker(true)}
         onRetrySync={tracker.reloadCatalog}
       />

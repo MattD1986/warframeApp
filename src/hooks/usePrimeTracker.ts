@@ -54,6 +54,11 @@ export function usePrimeTracker() {
   const [warning, setWarning] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
 
+  const importProgress = useCallback(async (nextOwned: UserProgressMap) => {
+    setProgress(nextOwned);
+    await saveUserProgress(nextOwned);
+  }, []);
+
   const loadAppData = useCallback(async (forceNetwork = false) => {
     setIsLoading(true);
     setError(undefined);
@@ -195,6 +200,7 @@ export function usePrimeTracker() {
     error,
     completedPrimes,
     categoryStats,
+    importProgress,
     reloadCatalog: () => void loadAppData(true),
     setPartQuantity,
     toggleAllPartsForItem,
