@@ -117,7 +117,6 @@ export function ChecklistView({
         <ChecklistHeader
           completedPrimes={completedPrimes}
           totalPrimes={items.length}
-          onBackToWelcome={onBackToWelcome}
         />
 
         <CategoryTabs

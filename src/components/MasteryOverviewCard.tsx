@@ -9,7 +9,6 @@ interface MasteryOverviewCardProps {
   totalPrimes: number;
   completedPrimes: number;
   categoryStats: CategoryStat[];
-  lastUpdated: string | null;
 }
 
 export function MasteryOverviewCard({
@@ -18,7 +17,6 @@ export function MasteryOverviewCard({
   totalPrimes,
   completedPrimes,
   categoryStats,
-  lastUpdated,
 }: MasteryOverviewCardProps) {
   const [isRevealed, setIsRevealed] = useState(false);
 

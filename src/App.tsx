@@ -51,7 +51,7 @@ export function App() {
             totalPrimes={tracker.items.length}
             completedPrimes={tracker.completedPrimes}
             categoryStats={tracker.categoryStats}
-            lastUpdated={tracker.lastUpdated}
+            
           />
         ) : (
           <ChecklistView

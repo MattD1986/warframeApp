@@ -3,13 +3,11 @@ import '../styles/ChecklistHeader.css';
 interface ChecklistHeaderProps {
   completedPrimes: number;
   totalPrimes: number;
-  onBackToWelcome: () => void;
 }
 
 export function ChecklistHeader({
   completedPrimes,
   totalPrimes,
-  onBackToWelcome,
 }: ChecklistHeaderProps) {
   return (
     <header className="checklist-header">
@@ -19,9 +17,6 @@ export function ChecklistHeader({
           Overall Progress: {completedPrimes} / {totalPrimes} Primes complete
         </p>
       </div>
-      <button type="button" className="btn-secondary" onClick={onBackToWelcome}>
-        Back to Welcome
-      </button>
     </header>
   );
 }
