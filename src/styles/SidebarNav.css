@@ -112,3 +112,10 @@
   display: inline-block;
   transition: transform 0.25s ease;
 }
+
+.sidebar-catalog-meta {
+  padding: 0 12px 10px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #94a3b8;
+}

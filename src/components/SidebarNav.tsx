@@ -4,6 +4,7 @@ export type ActiveView = 'overview' | 'checklist';
 
 interface SidebarNavProps {
   activeView: ActiveView;
+  catalogUpdatedLabel?: string | null;
   onSelectOverview: () => void;
   onSelectChecklist: () => void;
   onOpenOptions: () => void;
@@ -11,6 +12,7 @@ interface SidebarNavProps {
 
 export function SidebarNav({
   activeView,
+  catalogUpdatedLabel,
   onSelectOverview,
   onSelectChecklist,
   onOpenOptions,
@@ -56,6 +58,11 @@ export function SidebarNav({
       </nav>
 
       <div className="sidebar-footer">
+        {catalogUpdatedLabel && (
+          <div className="sidebar-catalog-meta">
+            Catalog updated: {catalogUpdatedLabel}
+          </div>
+        )}
         <button
           type="button"
           className="sidebar-item sidebar-cog-btn"

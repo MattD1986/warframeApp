@@ -21,6 +21,11 @@ export function App() {
 
       <SidebarNav
         activeView={activeView}
+        catalogUpdatedLabel={
+          tracker.lastUpdated
+            ? new Date(tracker.lastUpdated).toLocaleDateString()
+            : null
+        }
         onSelectOverview={() => {
           setActiveView('overview');
           setRevealKey((n) => n + 1);
@@ -51,7 +56,6 @@ export function App() {
             totalPrimes={tracker.items.length}
             completedPrimes={tracker.completedPrimes}
             categoryStats={tracker.categoryStats}
-            
           />
         ) : (
           <ChecklistView
@@ -66,11 +70,6 @@ export function App() {
           />
         )}
       </main>
-      {tracker.lastUpdated && (
-        <span className="app-catalog-timestamp">
-          Catalog updated: {new Date(tracker.lastUpdated).toLocaleDateString()}
-        </span>
-      )}
     </div>
   );
 }
