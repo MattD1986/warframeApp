@@ -1,13 +1,13 @@
+import { BucketCategory, CatalogCache, PrimeItem } from '../types/warframe';
 import {
-  BucketCategory,
-  CatalogCache,
-  PrimeComponent,
-  PrimeItem,
-} from '../types/warframe';
-import { loadCachedCatalog, saveCachedCatalog } from './storageService';
+  loadCachedCatalog,
+  loadCachedRelics,
+  saveCachedCatalog,
+  saveCachedRelics,
+} from './storageService';
 import { RelicsCache, RelicLookupMap } from '../types/relics';
 import { buildRelicLookup } from '../utils/relicLookup';
-import { loadCachedRelics, saveCachedRelics } from './storageService';
+import { normalizeComponents } from '../utils/partNaming';
 
 const RAW_BASE =
   'https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json';
@@ -39,6 +39,12 @@ interface RawWarframeItem {
   components?: RawComponent[];
 }
 
+export interface CatalogLoadResult {
+  catalog: CatalogCache;
+  source: 'network' | 'cache';
+  warning?: string;
+}
+
 export interface RelicsLoadResult {
   lookup: RelicLookupMap;
   updatedAt: string;
@@ -46,41 +52,6 @@ export interface RelicsLoadResult {
   warning?: string;
 }
 
-function formatPartNameFromUniqueName(uniqueName: string): string {
-  const tail = uniqueName.split('/').pop() ?? uniqueName;
-  const cleaned = tail
-    .replace(/Component$/i, '')
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/\bHelmet\b/gi, 'Neuroptics')
-    .trim();
-
-  return cleaned || 'Part';
-}
-
-function normalizeComponents(raw?: RawComponent[]): PrimeComponent[] {
-  if (!Array.isArray(raw)) return [];
-
-  return raw
-    .filter((c) => {
-      const id = c?.uniqueName ?? '';
-      const label = c?.name ?? id;
-      if (!label) return false;
-      // Skip common crafting resources like Orokin Cell
-      if (/OrokinCell/i.test(id) || /Orokin Cell/i.test(label)) return false;
-      return true;
-    })
-    .map((c, idx) => {
-      const id = c.uniqueName ?? `part-${idx}`;
-      const readableName = c.name?.trim() || formatPartNameFromUniqueName(id);
-
-      return {
-        uniqueName: id,
-        name: readableName,
-        itemCount:
-          typeof c.itemCount === 'number' && c.itemCount > 0 ? c.itemCount : 1,
-      };
-    });
-}
 async function fetchBucket(
   url: string,
   bucket: BucketCategory,
@@ -100,63 +71,51 @@ async function fetchBucket(
       const isSkin = item.category === 'Skins' || /\bSkin\b/i.test(item.name);
       return isPrime && !isSkin;
     })
-    .map((item) => ({
-      uniqueName: item.uniqueName!,
-      name: item.name!.trim(),
-      category: item.category ?? bucket,
-      bucket,
-      vaulted: item.vaulted,
-      components: normalizeComponents(item.components),
-    }));
+    .map((item) => {
+      const cleanName = item.name!.trim();
+
+      return {
+        uniqueName: item.uniqueName!,
+        name: cleanName,
+        category: item.category ?? bucket,
+        bucket,
+        vaulted: item.vaulted,
+        components: normalizeComponents(item.components, cleanName),
+      };
+    });
 }
 
-export interface CatalogLoadResult {
-  catalog: CatalogCache;
-  source: 'network' | 'cache';
-  warning?: string;
+async function fetchFreshCatalog(): Promise<CatalogCache> {
+  const results = await Promise.all(
+    ENDPOINTS.map((ep) => fetchBucket(ep.url, ep.bucket)),
+  );
+
+  const freshCache: CatalogCache = {
+    updatedAt: new Date().toISOString(),
+    items: results.flat(),
+  };
+
+  await saveCachedCatalog(freshCache);
+  return freshCache;
 }
 
 export async function syncPrimeCatalog(
   forceNetwork = false,
 ): Promise<CatalogLoadResult> {
   const existingCache = await loadCachedCatalog();
-
-  if (!forceNetwork && existingCache && existingCache.items.length > 0) {
-    try {
-      const results = await Promise.all(
-        ENDPOINTS.map((ep) => fetchBucket(ep.url, ep.bucket)),
-      );
-      const freshCache: CatalogCache = {
-        updatedAt: new Date().toISOString(),
-        items: results.flat(),
-      };
-      await saveCachedCatalog(freshCache);
-      return { catalog: freshCache, source: 'network' };
-    } catch (err) {
-      return {
-        catalog: existingCache,
-        source: 'cache',
-        warning: `Offline or API unreachable; using cached catalog (${String(err)})`,
-      };
-    }
-  }
+  const hasCache = Boolean(existingCache && existingCache.items.length > 0);
 
   try {
-    const results = await Promise.all(
-      ENDPOINTS.map((ep) => fetchBucket(ep.url, ep.bucket)),
-    );
-    const freshCache: CatalogCache = {
-      updatedAt: new Date().toISOString(),
-      items: results.flat(),
-    };
-    await saveCachedCatalog(freshCache);
+    const freshCache = await fetchFreshCatalog();
     return { catalog: freshCache, source: 'network' };
   } catch (err) {
-    if (existingCache && existingCache.items.length > 0) {
+    if (hasCache) {
       return {
-        catalog: existingCache,
+        catalog: existingCache!,
         source: 'cache',
-        warning: `Could not reach WFCD API; loaded saved cache (${String(err)})`,
+        warning: forceNetwork
+          ? `Could not reach WFCD API; loaded saved cache (${String(err)})`
+          : `Offline or API unreachable; using cached catalog (${String(err)})`,
       };
     }
     throw err;
