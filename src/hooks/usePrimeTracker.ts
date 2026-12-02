@@ -25,6 +25,7 @@ const EXCLUDED_PRIME_NAMES = new Set([
   'gotva prime',
   'lato prime',
   'skana prime',
+  'war prime',
 ]);
 
 function isExcludedPrimeItem(item: PrimeItem): boolean {

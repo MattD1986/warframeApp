@@ -75,19 +75,31 @@ export function PrimeItemCard({
       </div>
 
       <div className="parts-list">
-        {item.components.map((part) => (
-          <PrimePartRow
-            key={part.uniqueName}
-            primeItemName={item.name}
-            part={part}
-            ownedCount={safeProgress[part.uniqueName] ?? 0}
-            onSetQuantity={(partUniqueName, quantity) =>
-              onSetPartQuantity(item.uniqueName, partUniqueName, quantity)
-            }
-            relicLookup={relicLookup}
-            onSelectPartRelics={onSelectPartRelics}
-          />
-        ))}
+        {[...item.components]
+          .sort((a, b) => {
+            const aIsBlueprint = /\bblueprint\b/i.test(a.name);
+            const bIsBlueprint = /\bblueprint\b/i.test(b.name);
+
+            if (aIsBlueprint && !bIsBlueprint) return -1;
+            if (!aIsBlueprint && bIsBlueprint) return 1;
+
+            return a.name.localeCompare(b.name, undefined, {
+              sensitivity: 'base',
+            });
+          })
+          .map((part) => (
+            <PrimePartRow
+              key={part.uniqueName}
+              primeItemName={item.name}
+              part={part}
+              ownedCount={safeProgress[part.uniqueName] ?? 0}
+              onSetQuantity={(partUniqueName, quantity) =>
+                onSetPartQuantity(item.uniqueName, partUniqueName, quantity)
+              }
+              relicLookup={relicLookup}
+              onSelectPartRelics={onSelectPartRelics}
+            />
+          ))}
       </div>
     </article>
   );

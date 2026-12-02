@@ -65,7 +65,6 @@ export function App() {
             relicLookup={tracker.relicLookup}
             onSetPartQuantity={tracker.setPartQuantity}
             onToggleAllParts={tracker.toggleAllPartsForItem}
-            onBackToWelcome={() => setActiveView('overview')}
           />
         )}
       </main>

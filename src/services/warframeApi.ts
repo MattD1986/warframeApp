@@ -51,11 +51,8 @@ function formatPartNameFromUniqueName(uniqueName: string): string {
   const cleaned = tail
     .replace(/Component$/i, '')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\bHelmet\b/gi, 'Neuroptics')
     .trim();
-
-  if (/\bHelmet\b/i.test(cleaned)) {
-    return 'Neuroptics';
-  }
 
   return cleaned || 'Part';
 }

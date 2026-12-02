@@ -36,7 +36,7 @@ interface ChecklistViewProps {
     quantity: number,
   ) => void;
   onToggleAllParts: (item: PrimeItem) => void;
-  onBackToWelcome: () => void;
+  
 }
 
 export function ChecklistView({
@@ -47,7 +47,6 @@ export function ChecklistView({
   relicLookup = {},
   onSetPartQuantity,
   onToggleAllParts,
-  onBackToWelcome,
 }: ChecklistViewProps) {
   const [activeTab, setActiveTab] = useState<BucketCategory>('warframes');
   const [searchQuery, setSearchQuery] = useState('');
