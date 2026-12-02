@@ -3,6 +3,7 @@ import { ApiSyncToast } from './components/ApiSyncToast';
 import { AppBackground } from './components/AppBackground';
 import { ChecklistView } from './components/ChecklistView';
 import { MasteryOverviewCard } from './components/MasteryOverviewCard';
+import { OptionsModal } from './components/OptionsModal';
 import { ActiveView, SidebarNav } from './components/SidebarNav';
 import { usePrimeTracker } from './hooks/usePrimeTracker';
 import { loadBackgroundSettings } from './utils/welcomBackground';
@@ -13,7 +14,8 @@ export function App() {
   const [activeView, setActiveView] = useState<ActiveView>('overview');
   const [toastDone, setToastDone] = useState(false);
   const [revealKey, setRevealKey] = useState(0);
-  const [bgSettings] = useState(loadBackgroundSettings);
+  const [bgSettings, setBgSettings] = useState(loadBackgroundSettings);
+  const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
   return (
     <div className="app-shell">
@@ -21,17 +23,14 @@ export function App() {
 
       <SidebarNav
         activeView={activeView}
-        catalogUpdatedLabel={
-          tracker.lastUpdated
-            ? new Date(tracker.lastUpdated).toLocaleDateString()
-            : null
-        }
+        lastUpdated={tracker.lastUpdated}
+        isLoading={tracker.isLoading}
         onSelectOverview={() => {
           setActiveView('overview');
           setRevealKey((n) => n + 1);
         }}
         onSelectChecklist={() => setActiveView('checklist')}
-        onOpenOptions={tracker.reloadCatalog}
+        onOpenOptions={() => setIsOptionsOpen(true)}
       />
 
       <main
@@ -70,6 +69,18 @@ export function App() {
           />
         )}
       </main>
+
+      <OptionsModal
+        isOpen={isOptionsOpen}
+        lastUpdated={tracker.lastUpdated}
+        isSyncing={tracker.isLoading}
+        progress={tracker.progress}
+        backgroundSettings={bgSettings}
+        onBackgroundSettingsChange={setBgSettings}
+        onReloadCatalog={tracker.reloadCatalog}
+        onImportProgress={tracker.importProgress}
+        onClose={() => setIsOptionsOpen(false)}
+      />
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import '../styles/SidebarNav.css';
+import { CatalogUpdatedLabel } from './CatalogUpdatedLabel';
 
 export type ActiveView = 'overview' | 'checklist';
 
 interface SidebarNavProps {
   activeView: ActiveView;
-  catalogUpdatedLabel?: string | null;
+  lastUpdated: string | null;
+  isLoading?: boolean;
   onSelectOverview: () => void;
   onSelectChecklist: () => void;
   onOpenOptions: () => void;
@@ -12,7 +14,8 @@ interface SidebarNavProps {
 
 export function SidebarNav({
   activeView,
-  catalogUpdatedLabel,
+  lastUpdated,
+  isLoading = false,
   onSelectOverview,
   onSelectChecklist,
   onOpenOptions,
@@ -24,7 +27,7 @@ export function SidebarNav({
           ◈
         </span>
         <div className="sidebar-brand-text">
-          <span className="sidebar-title">Prime Tracker</span>
+          <span className="sidebar-title">Warframe Tracker</span>
           <span className="sidebar-subtitle">Warframe</span>
         </div>
       </div>
@@ -58,11 +61,10 @@ export function SidebarNav({
       </nav>
 
       <div className="sidebar-footer">
-        {catalogUpdatedLabel && (
-          <div className="sidebar-catalog-meta">
-            Catalog updated: {catalogUpdatedLabel}
-          </div>
-        )}
+        <CatalogUpdatedLabel
+          lastUpdated={lastUpdated}
+          isLoading={isLoading}
+        />
         <button
           type="button"
           className="sidebar-item sidebar-cog-btn"
