@@ -1,11 +1,13 @@
-import { CategoryStat } from '../hooks/usePrimeTracker';
+import { CategoryStat } from '../hooks/useTracker';
 import { BucketCategory } from '../types/warframe';
 import '../styles/CategoryTabs.css';
 
+export type CategoryTabKey = 'all' | BucketCategory;
+
 interface CategoryTabsProps {
   categories: CategoryStat[];
-  activeTab: BucketCategory;
-  onSelectTab: (category: BucketCategory) => void;
+  activeTab: CategoryTabKey;
+  onSelectTab: (category: CategoryTabKey) => void;
 }
 
 export function CategoryTabs({
@@ -15,6 +17,14 @@ export function CategoryTabs({
 }: CategoryTabsProps) {
   return (
     <nav className="category-tabs" aria-label="Prime Categories">
+      <button
+        type="button"
+        className={`category-tab ${activeTab === 'all' ? 'category-tab--active' : ''}`}
+        onClick={() => onSelectTab('all')}
+      >
+        <span>All</span>
+      </button>
+
       {categories.map((cat) => {
         const isActive = cat.key === activeTab;
         return (
