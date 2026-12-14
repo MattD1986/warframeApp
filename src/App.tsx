@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { ApiSyncToast } from './components/ApiSyncToast';
 import { AppBackground } from './components/AppBackground';
+import { ArmoryView } from './components/ArmoryView';
 import { ChecklistView } from './components/ChecklistView';
 import { MasteryOverviewCard } from './components/MasteryOverviewCard';
 import { OptionsModal } from './components/OptionsModal';
 import { ActiveView, SidebarNav } from './components/SidebarNav';
-import { usePrimeTracker } from './hooks/usePrimeTracker';
+import { useTracker } from './hooks/useTracker';
 import { loadBackgroundSettings } from './utils/welcomBackground';
 import './styles/App.css';
 
 export function App() {
-  const tracker = usePrimeTracker();
+  const tracker = useTracker();
   const [activeView, setActiveView] = useState<ActiveView>('overview');
   const [toastDone, setToastDone] = useState(false);
   const [revealKey, setRevealKey] = useState(0);
@@ -30,6 +31,7 @@ export function App() {
           setRevealKey((n) => n + 1);
         }}
         onSelectChecklist={() => setActiveView('checklist')}
+        onSelectArmory={() => setActiveView('armory')}
         onOpenOptions={() => setIsOptionsOpen(true)}
       />
 
@@ -48,7 +50,7 @@ export function App() {
           onDismissed={() => setToastDone(true)}
         />
 
-        {activeView === 'overview' ? (
+        {activeView === 'overview' && (
           <MasteryOverviewCard
             ready={toastDone}
             revealKey={revealKey}
@@ -56,7 +58,9 @@ export function App() {
             completedPrimes={tracker.completedPrimes}
             categoryStats={tracker.categoryStats}
           />
-        ) : (
+        )}
+
+        {activeView === 'checklist' && (
           <ChecklistView
             items={tracker.items}
             progress={tracker.progress}
@@ -65,6 +69,15 @@ export function App() {
             relicLookup={tracker.relicLookup}
             onSetPartQuantity={tracker.setPartQuantity}
             onToggleAllParts={tracker.toggleAllPartsForItem}
+          />
+        )}
+
+        {activeView === 'armory' && (
+          <ArmoryView
+            items={tracker.armoryItems}
+            ownedPartsByItem={tracker.progress}
+            onToggleMastered={tracker.toggleItemMastered}
+            onTogglePartSlot={tracker.togglePartSlot}
           />
         )}
       </main>

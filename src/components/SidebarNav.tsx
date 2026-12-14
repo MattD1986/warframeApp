@@ -1,7 +1,7 @@
 import '../styles/SidebarNav.css';
 import { CatalogUpdatedLabel } from './CatalogUpdatedLabel';
 
-export type ActiveView = 'overview' | 'checklist';
+export type ActiveView = 'overview' | 'checklist' | 'armory';
 
 interface SidebarNavProps {
   activeView: ActiveView;
@@ -10,6 +10,7 @@ interface SidebarNavProps {
   onSelectOverview: () => void;
   onSelectChecklist: () => void;
   onOpenOptions: () => void;
+  onSelectArmory: () => void;
 }
 
 export function SidebarNav({
@@ -19,6 +20,7 @@ export function SidebarNav({
   onSelectOverview,
   onSelectChecklist,
   onOpenOptions,
+  onSelectArmory,
 }: SidebarNavProps) {
   return (
     <aside className="sidebar-nav" aria-label="Primary Navigation">
@@ -58,13 +60,23 @@ export function SidebarNav({
           </span>
           <span className="sidebar-label">Prime Tracking</span>
         </button>
+
+        <button
+          type="button"
+          className={`sidebar-item ${
+            activeView === 'armory' ? 'is-active' : ''
+          }`}
+          onClick={onSelectArmory}
+        >
+          <span className="sidebar-icon" aria-hidden="true">
+            ☑
+          </span>
+          <span className="sidebar-label">Armory</span>
+        </button>
       </nav>
 
       <div className="sidebar-footer">
-        <CatalogUpdatedLabel
-          lastUpdated={lastUpdated}
-          isLoading={isLoading}
-        />
+        <CatalogUpdatedLabel lastUpdated={lastUpdated} isLoading={isLoading} />
         <button
           type="button"
           className="sidebar-item sidebar-cog-btn"
