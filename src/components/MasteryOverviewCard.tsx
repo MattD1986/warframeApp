@@ -1,4 +1,4 @@
-import { CategoryStat } from '../hooks/usePrimeTracker';
+import { CategoryStat } from '../hooks/useTracker';
 import { ProgressBar } from './ProgressBar';
 import '../styles/MasteryOverviewCard.css';
 import { useEffect, useState } from 'react';

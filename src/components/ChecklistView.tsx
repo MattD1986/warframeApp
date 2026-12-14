@@ -1,16 +1,15 @@
 import { useMemo, useState } from 'react';
-import { CategoryStat, isPrimeCompleted } from '../hooks/usePrimeTracker';
+import { CategoryStat, isPrimeCompleted } from '../hooks/useTracker';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
 import { BucketCategory, PrimeItem, UserProgressMap } from '../types/warframe';
 import { getRelicsForPart } from '../utils/relicLookup';
 import { CategoryTabs } from './CategoryTabs';
-import { ChecklistHeader } from './ChecklistHeader';
-import { ChecklistToolbar, CompletionFilter } from './ChecklistToolbar';
+import { ChecklistHeader } from './Header';
+import { ChecklistToolbar, CompletionFilter } from './Toolbar';
 import { PrimeGrid } from './PrimeGrid';
 import { ComponentRelicGroup, RelicTopPanel } from './RelicTopPanel';
 import { scrollToTop } from '../utils/scroll';
 import '../styles/ChecklistView.css';
-
 
 type RelicPanelSelection =
   | {
@@ -24,6 +23,8 @@ type RelicPanelSelection =
       groups: ComponentRelicGroup[];
     };
 
+type ChecklistTab = 'all' | BucketCategory;
+
 interface ChecklistViewProps {
   items: PrimeItem[];
   progress: UserProgressMap;
@@ -36,7 +37,6 @@ interface ChecklistViewProps {
     quantity: number,
   ) => void;
   onToggleAllParts: (item: PrimeItem) => void;
-  
 }
 
 export function ChecklistView({
@@ -48,7 +48,7 @@ export function ChecklistView({
   onSetPartQuantity,
   onToggleAllParts,
 }: ChecklistViewProps) {
-  const [activeTab, setActiveTab] = useState<BucketCategory>('warframes');
+  const [activeTab, setActiveTab] = useState<ChecklistTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] =
     useState<CompletionFilter>('incomplete');
@@ -97,7 +97,9 @@ export function ChecklistView({
     const query = trimmedQuery.toLowerCase();
 
     return items.filter((item) => {
-      if (!isSearching && item.bucket !== activeTab) return false;
+      if (!isSearching && activeTab !== 'all' && item.bucket !== activeTab) {
+        return false;
+      }
       if (isSearching && !item.name.toLowerCase().includes(query)) return false;
 
       if (statusFilter !== 'all') {
@@ -114,8 +116,8 @@ export function ChecklistView({
     <div className="checklist-page">
       <div className="checklist-container">
         <ChecklistHeader
-          completedPrimes={completedPrimes}
-          totalPrimes={items.length}
+          completedCount={completedPrimes}
+          totalCount={items.length}
         />
 
         <CategoryTabs

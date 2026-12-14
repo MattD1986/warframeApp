@@ -1,4 +1,4 @@
-import { isPrimeCompleted } from '../hooks/usePrimeTracker';
+import { isPrimeCompleted } from '../hooks/useTracker';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
 import { PrimeItem } from '../types/warframe';
 import { PrimePartRow } from './PrimePartRow';

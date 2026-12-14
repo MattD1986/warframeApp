@@ -31,7 +31,8 @@ export type ComponentOwnership = Record<string, number>;
 export type UserProgressMap = Record<string, ComponentOwnership>;
 
 export interface UserProgressFile {
-  version: 1;
+  version: number;
   updatedAt: string;
   owned: UserProgressMap;
+  mastered?: Record<string, boolean>
 }
