@@ -1,28 +1,80 @@
 import { BucketCategory, CatalogCache, PrimeItem } from '../types/warframe';
+import { RelicsCache, RelicLookupMap } from '../types/relics';
+import { DataBucket } from '../types/buckets';
 import {
   loadCachedCatalog,
   loadCachedRelics,
   saveCachedCatalog,
   saveCachedRelics,
 } from './storageService';
-import { RelicsCache, RelicLookupMap } from '../types/relics';
 import { buildRelicLookup } from '../utils/relicLookup';
 import { normalizeComponents } from '../utils/partNaming';
 
 const RAW_BASE =
   'https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json';
 
-const RELICS_URL = `${RAW_BASE}/Relics.json`;
+export type BucketKind = 'gear' | 'relics' | 'resources'
 
-const ENDPOINTS: { url: string; bucket: BucketCategory }[] = [
-  { url: `${RAW_BASE}/Warframes.json`, bucket: 'warframes' },
-  { url: `${RAW_BASE}/Primary.json`, bucket: 'primary' },
-  { url: `${RAW_BASE}/Secondary.json`, bucket: 'secondary' },
-  { url: `${RAW_BASE}/Melee.json`, bucket: 'melee' },
-  { url: `${RAW_BASE}/Archwing.json`, bucket: 'archwing' },
-  { url: `${RAW_BASE}/Sentinels.json`, bucket: 'others' },
-  { url: `${RAW_BASE}/Arch-Gun.json`, bucket: 'archwing' },
-  { url: `${RAW_BASE}/Arch-Melee.json`, bucket: 'archwing' },
+export interface BucketEndpointConfig {
+  bucket: DataBucket;
+  kind: BucketKind;
+  urls: string[];
+  enabled: boolean;
+}
+
+export const BUCKET_CONFIGS: BucketEndpointConfig[] = [
+  {
+    bucket: 'warframes',
+    kind: 'gear',
+    urls: [`${RAW_BASE}/Warframes.json`],
+    enabled: true,
+  },
+  {
+    bucket: 'primary',
+    kind: 'gear',
+    urls: [`${RAW_BASE}/Primary.json`],
+    enabled: true,
+  },
+  {
+    bucket: 'secondary',
+    kind: 'gear',
+    urls: [`${RAW_BASE}/Secondary.json`],
+    enabled: true,
+  },
+  {
+    bucket: 'melee',
+    kind: 'gear',
+    urls: [`${RAW_BASE}/Melee.json`],
+    enabled: true,
+  },
+  {
+    bucket: 'archwing',
+    kind: 'gear',
+    urls: [
+      `${RAW_BASE}/Archwing.json`,
+      `${RAW_BASE}/Arch-Gun.json`,
+      `${RAW_BASE}/Arch-Melee.json`,
+    ],
+    enabled: true,
+  },
+  {
+    bucket: 'others',
+    kind: 'gear',
+    urls: [`${RAW_BASE}/Sentinels.json`],
+    enabled: true,
+  },
+  {
+    bucket: 'relics',
+    kind: 'relics',
+    urls: [`${RAW_BASE}/Relics.json`],
+    enabled: true,
+  },
+  {
+    bucket: 'resources',
+    kind: 'resources',
+    urls: [`${RAW_BASE}/Resources.json`],
+    enabled: false,
+  },
 ];
 
 interface RawComponent {
@@ -52,13 +104,19 @@ export interface RelicsLoadResult {
   warning?: string;
 }
 
-async function fetchBucket(
+function getBucketUrls(bucket: DataBucket): string[]{
+  const config = BUCKET_CONFIGS.find((entry) => entry.bucket === bucket);
+  if (!config || !config.enabled) return [];
+  return config.urls
+}
+
+async function fetchGearUrl(
   url: string,
   bucket: BucketCategory,
-): Promise<PrimeItem[]> {
+): Promise<PrimeItem[]>{
   const res = await fetch(url);
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status} fetching ${url}`);
+    throw new Error(`HTTP ${res.status} fetching ${url}`)
   }
 
   const data = (await res.json()) as RawWarframeItem[];
@@ -67,13 +125,12 @@ async function fetchBucket(
   return data
     .filter((item) => {
       if (!item?.name || !item?.uniqueName) return false;
-      const isPrime = /\bPrime\b/i.test(item.name);
       const isSkin = item.category === 'Skins' || /\bSkin\b/i.test(item.name);
-      return isPrime && !isSkin;
+      return !isSkin;
     })
     .map((item) => {
-      const cleanName = item.name!.trim();
-
+      const cleanName = item.name!.trim()
+      
       return {
         uniqueName: item.uniqueName!,
         name: cleanName,
@@ -86,9 +143,16 @@ async function fetchBucket(
 }
 
 async function fetchFreshCatalog(): Promise<CatalogCache> {
-  const results = await Promise.all(
-    ENDPOINTS.map((ep) => fetchBucket(ep.url, ep.bucket)),
+  const gearConfigs = BUCKET_CONFIGS.filter(
+    (cfg): cfg is BucketEndpointConfig & { bucket: BucketCategory } =>
+      cfg.kind === 'gear' && cfg.enabled,
   );
+
+  const tasks = gearConfigs.flatMap((cfg) =>
+    cfg.urls.map((url) => fetchGearUrl(url, cfg.bucket)),
+  );
+
+  const results = await Promise.all(tasks);
 
   const freshCache: CatalogCache = {
     updatedAt: new Date().toISOString(),
@@ -99,9 +163,9 @@ async function fetchFreshCatalog(): Promise<CatalogCache> {
   return freshCache;
 }
 
-export async function syncPrimeCatalog(
+export async function syncCatalog(
   forceNetwork = false,
-): Promise<CatalogLoadResult> {
+): Promise<CatalogLoadResult>{
   const existingCache = await loadCachedCatalog();
   const hasCache = Boolean(existingCache && existingCache.items.length > 0);
 
@@ -114,7 +178,7 @@ export async function syncPrimeCatalog(
         catalog: existingCache!,
         source: 'cache',
         warning: forceNetwork
-          ? `Could not reach WFCD API; loaded saved cache (${String(err)})`
+          ? `Could not reach WFCD API: loaded saved cache (${String(err)})`
           : `Offline or API unreachable; using cached catalog (${String(err)})`,
       };
     }
@@ -122,13 +186,16 @@ export async function syncPrimeCatalog(
   }
 }
 
+export const syncPrimeCatalog = syncCatalog;
+
 export async function syncRelicsLookup(): Promise<RelicsLoadResult> {
   const existingCache = await loadCachedRelics();
+  const [reliscURL] = getBucketUrls('relics');
 
   try {
-    const res = await fetch(RELICS_URL);
+    const res = await fetch(reliscURL);
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status} fetching ${RELICS_URL}`);
+      throw new Error(`HTTP ${res.status} fetching ${reliscURL}`);
     }
 
     const rawData = await res.json();

@@ -42,30 +42,34 @@ export async function saveCachedCatalog(cache: CatalogCache): Promise<void> {
 }
 
 export async function loadUserProgress(): Promise<UserProgressFile> {
+  const fallback: UserProgressFile = {
+    version: 2,
+    updatedAt: new Date().toISOString(),
+    owned: {},
+    mastered: {},
+  };
+
   try {
     await ensureAppLocalDataDir();
     const fileExists = await exists(PROGRESS_FILE, FS_OPTS);
     if (!fileExists) {
-      return {
-        version: 1,
-        updatedAt: new Date().toISOString(),
-        owned: {},
-      };
+      return fallback;
     }
 
     const raw = await readTextFile(PROGRESS_FILE, FS_OPTS);
-    const parsed = JSON.parse(raw) as UserProgressFile;
+    const parsed = JSON.parse(raw) as Partial<UserProgressFile>;
+
     return {
-      version: 1,
+      version: parsed.version ?? 2,
       updatedAt: parsed.updatedAt ?? new Date().toISOString(),
       owned: parsed.owned ?? {},
+      mastered: parsed.mastered ?? {},
     };
   } catch (err) {
     console.error('Failed to load user progress:', err);
     return {
-      version: 1,
+      ...fallback,
       updatedAt: new Date().toISOString(),
-      owned: {},
     };
   }
 }
@@ -94,11 +98,13 @@ export async function loadCachedRelics(): Promise<RelicsCache | null> {
 
 export async function saveUserProgress(
   owned: UserProgressFile['owned'],
+  mastered: Record<string, boolean> = {},
 ): Promise<UserProgressFile> {
   const payload: UserProgressFile = {
-    version: 1,
+    version: 2,
     updatedAt: new Date().toISOString(),
     owned,
+    mastered,
   };
   await ensureAppLocalDataDir();
   await writeTextFile(PROGRESS_FILE, JSON.stringify(payload, null, 2), FS_OPTS);

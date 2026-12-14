@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CategoryStat } from '../hooks/usePrimeTracker';
+import { CategoryStat } from '../hooks/useTracker';
 import { ProgressBar } from './ProgressBar';
 
 interface SyncStatusCardProps {

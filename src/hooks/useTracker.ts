@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { saveUserProgress, loadUserProgress } from '../services/storageService';
-import { syncPrimeCatalog, syncRelicsLookup } from '../services/warframeApi';
+import { syncCatalog, syncRelicsLookup } from '../services/warframeApi';
 import { RelicLookupMap } from '../types/relics';
 import { BucketCategory, PrimeItem, UserProgressMap } from '../types/warframe';
+import { buildArmoryItems } from '../utils/armoryMapper';
+import { groupComponents } from '../utils/componentGrouping';
 
 export interface CategoryStat {
   key: BucketCategory;
@@ -42,23 +44,18 @@ export function isPrimeCompleted(
   );
 }
 
-export function usePrimeTracker() {
-  const [items, setItems] = useState<PrimeItem[]>([]);
+export function useTracker() {
+  const [allCatalogItems, setAllCatalogItems] = useState<PrimeItem[]>([]);
   const [relicLookup, setRelicLookup] = useState<RelicLookupMap>({});
   const [progress, setProgress] = useState<UserProgressMap>({});
+  const [mastered, setMastered] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(true);
-
   const [syncSource, setSyncSource] = useState<'network' | 'cache' | null>(
     null,
   );
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
-
-  const importProgress = useCallback(async (nextOwned: UserProgressMap) => {
-    setProgress(nextOwned);
-    await saveUserProgress(nextOwned);
-  }, []);
 
   const loadAppData = useCallback(async (forceNetwork = false) => {
     setIsLoading(true);
@@ -68,20 +65,19 @@ export function usePrimeTracker() {
     try {
       const savedProgress = await loadUserProgress();
       setProgress(savedProgress.owned);
+      setMastered(savedProgress.mastered ?? {});
 
       const {
         catalog,
         source,
         warning: syncWarning,
-      } = await syncPrimeCatalog(forceNetwork);
-      const filteredItems = catalog.items.filter(
-        (item) => !isExcludedPrimeItem(item),
-      );
-      setItems(filteredItems);
+      } = await syncCatalog(forceNetwork);
+
+      setAllCatalogItems(catalog.items);
       setSyncSource(source);
       setLastUpdated(catalog.updatedAt);
       setWarning(syncWarning);
-
+      
       try {
         const relicsResult = await syncRelicsLookup();
         setRelicLookup(relicsResult.lookup);
@@ -98,6 +94,14 @@ export function usePrimeTracker() {
   useEffect(() => {
     void loadAppData(false);
   }, [loadAppData]);
+
+  const importProgress = useCallback(
+    async (nextOwned: UserProgressMap) => {
+      setProgress(nextOwned);
+      await saveUserProgress(nextOwned, mastered);
+    },
+    [mastered],
+  );
 
   const setPartQuantity = useCallback(
     async (
@@ -116,14 +120,14 @@ export function usePrimeTracker() {
           },
         };
 
-        void saveUserProgress(updated).catch((err) => {
+        void saveUserProgress(updated, mastered).catch((err) => {
           setWarning(`Failed to save progress locally: ${String(err)}`);
         });
 
         return updated;
       });
     },
-    [],
+    [mastered],
   );
 
   const toggleAllPartsForItem = useCallback(
@@ -146,15 +150,95 @@ export function usePrimeTracker() {
           [item.uniqueName]: nextItemParts,
         };
 
-        void saveUserProgress(updated).catch((err) => {
+        void saveUserProgress(updated, mastered).catch((err) => {
           setWarning(`Failed to save progress locally: ${String(err)}`);
         });
 
         return updated;
       });
     },
-    [progress],
+    [progress, mastered],
   );
+
+  const togglePartSlot = useCallback(
+    (itemUniqueName: string, partUniqueName: string, slotIndex: number, maxCount?: number) => {
+      setProgress((prev) => {
+        const currentQty = prev[itemUniqueName]?.[partUniqueName] ?? 0;
+        const isChecked = slotIndex < currentQty;
+        const rawNext = isChecked ? currentQty - 1 : currentQty + 1;
+        const nextQty =
+          typeof maxCount === 'number'
+            ? Math.max(0, Math.min(maxCount, rawNext))
+            : Math.max(0, rawNext);
+
+        const updated: UserProgressMap = {
+          ...prev,
+          [itemUniqueName]: {
+            ...(prev[itemUniqueName] ?? {}),
+            [partUniqueName]: nextQty,
+          },
+        };
+
+        void saveUserProgress(updated, mastered).catch((err) => {
+          setWarning(`Failed to save progress locally: ${String(err)}`);
+        });
+
+        return updated;
+      });
+    },
+    [mastered],
+  );
+
+  const toggleItemMastered = useCallback(
+    (itemUniqueName: string, nextMastered: boolean) => {
+      const updatedMastered: Record<string, boolean> = {
+        ...mastered,
+        [itemUniqueName]: nextMastered,
+      };
+
+      let updatedProgress: UserProgressMap = progress;
+
+      if (nextMastered) {
+        const catalogItem = allCatalogItems.find(
+          (item) => item.uniqueName === itemUniqueName,
+        );
+        const mergedComponents = groupComponents(catalogItem?.components ?? []);
+        const nextParts: Record<string, number> = {
+          ...(progress[itemUniqueName] ?? {}),
+        };
+
+        for (const part of mergedComponents) {
+          nextParts[part.uniqueName] = Math.max(1, part.itemCount ?? 1);
+        }
+
+        updatedProgress = {
+          ...progress,
+          [itemUniqueName]: nextParts,
+        };
+        setProgress(updatedProgress)
+      }
+
+      setMastered(updatedMastered);
+      
+      void saveUserProgress(updatedProgress, updatedMastered).catch((err) => {
+          setWarning(`Failed to save progress locally: ${String(err)}`);
+        });
+    },
+    [allCatalogItems, mastered, progress]
+  );
+
+  const primeItems = useMemo(
+    () =>
+      allCatalogItems.filter(
+        (item) => /\bPrime\b/i.test(item.name) && !isExcludedPrimeItem(item),
+      ),
+    [allCatalogItems],
+  );
+
+  const armoryItems = useMemo(
+    () => buildArmoryItems(allCatalogItems, mastered),
+    [allCatalogItems, mastered]
+  )
 
   const { completedPrimes, categoryStats } = useMemo(() => {
     let totalCompleted = 0;
@@ -169,7 +253,7 @@ export function usePrimeTracker() {
         others: { completed: 0, total: 0 },
       };
 
-    for (const item of items) {
+    for (const item of primeItems) {
       const bucket = counts[item.bucket];
       if (!bucket) continue;
 
@@ -188,10 +272,10 @@ export function usePrimeTracker() {
     }));
 
     return { completedPrimes: totalCompleted, categoryStats: stats };
-  }, [items, progress]);
+  }, [primeItems, progress]);
 
   return {
-    items,
+    items: primeItems,
     relicLookup,
     progress,
     isLoading,
@@ -201,9 +285,14 @@ export function usePrimeTracker() {
     error,
     completedPrimes,
     categoryStats,
+    armoryItems,
+    togglePartSlot,
+    toggleItemMastered,
     importProgress,
     reloadCatalog: () => void loadAppData(true),
     setPartQuantity,
     toggleAllPartsForItem,
   };
 }
+
+export const usePrimeTracker = useTracker
