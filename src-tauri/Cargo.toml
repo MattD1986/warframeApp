@@ -1,7 +1,7 @@
 [package]
 name = "warframeapp"
-version = "2.0.0"
-description = "A Tauri App"
+version = "2.1.0"
+description = "App to track progress in Warframe (Digital Extremes)"
 authors = ["Matt"]
 edition = "2024"
 

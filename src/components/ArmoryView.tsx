@@ -18,8 +18,6 @@ type CategoryFilterKey =
   | 'melee'
   | 'prime';
 
-type MasteryFilter = 'all' | 'mastered' | 'unmastered';
-
 const CATEGORY_FILTERS: { key: CategoryFilterKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'warframe', label: 'Warframe' },
