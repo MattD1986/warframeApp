@@ -7,7 +7,7 @@ interface SearchBarProps {
 export function SearchBar({
   value,
   onChange,
-  placeholder = 'Search all Prime categories...',
+  placeholder = 'Search the catalog ...',
 }: SearchBarProps) {
   return (
     <input
