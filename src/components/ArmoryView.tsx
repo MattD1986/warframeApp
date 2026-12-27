@@ -2,9 +2,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { ArmoryItem } from '../types/armory';
 import { ArmoryLine } from './ArmoryLine';
 import '../styles/ArmoryView.css';
-import { ChecklistToolbar, CompletionFilter } from './Toolbar';
+import { ChecklistToolbar } from './Toolbar';
 import { ChecklistHeader } from './Header';
 import { groupComponents } from '../utils/componentGrouping';
+import type {
+  ArmoryCategoryFilter,
+  CompletionFilter,
+} from '../utils/filterPreferences';
 
 type CategoryFilterKey =
   | 'all'
@@ -26,6 +30,8 @@ const CATEGORY_FILTERS: { key: CategoryFilterKey; label: string }[] = [
 interface ArmoryViewProps {
   items: ArmoryItem[];
   ownedPartsByItem: Record<string, Record<string, number>>;
+  defaultCategory?: ArmoryCategoryFilter;
+  defaultStatus?: CompletionFilter;
   onToggleMastered: (itemId: string, nextMastered: boolean) => void;
   onTogglePartSlot: (itemId: string, partId: string, slotIndex: number) => void;
 }
@@ -33,13 +39,16 @@ interface ArmoryViewProps {
 export function ArmoryView({
   items,
   ownedPartsByItem,
+  defaultCategory = 'all',
+  defaultStatus = 'all',
   onToggleMastered,
   onTogglePartSlot,
 }: ArmoryViewProps) {
   const [selectedCategory, setSelectedCategory] =
-    useState<CategoryFilterKey>('all');
+    useState<ArmoryCategoryFilter>(defaultCategory);
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<CompletionFilter>('all');
+  const [statusFilter, setStatusFilter] =
+    useState<CompletionFilter>(defaultStatus);
 
   const isItemComplete = useCallback(
     (item: ArmoryItem) => {

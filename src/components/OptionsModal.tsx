@@ -5,6 +5,12 @@ import {
   BackgroundSettings,
   saveBackgroundSettings,
 } from '../utils/welcomBackground';
+import {
+  ArmoryCategoryFilter,
+  ChecklistCategoryFilter,
+  CompletionFilter,
+  FilterPreferences,
+} from '../utils/filterPreferences';
 import '../styles/OptionsModal.css';
 
 interface OptionsModalProps {
@@ -14,6 +20,8 @@ interface OptionsModalProps {
   progress: UserProgressMap;
   backgroundSettings: BackgroundSettings;
   onBackgroundSettingsChange: (next: BackgroundSettings) => void;
+  filterPreferences: FilterPreferences;
+  onFilterPreferencesChange: (next: FilterPreferences) => void;
   onReloadCatalog: () => void;
   onImportProgress: (nextOwned: UserProgressMap) => Promise<void> | void;
   onClose: () => void;
@@ -62,12 +70,16 @@ export function OptionsModal({
   progress,
   backgroundSettings,
   onBackgroundSettingsChange,
+  filterPreferences,
+  onFilterPreferencesChange,
   onReloadCatalog,
   onImportProgress,
   onClose,
 }: OptionsModalProps) {
   const [draftBg, setDraftBg] =
     useState<BackgroundSettings>(backgroundSettings);
+  const [draftFilters, setDraftFilters] =
+    useState<FilterPreferences>(filterPreferences);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isImporting, setIsImporting] = useState(false);
@@ -76,10 +88,11 @@ export function OptionsModal({
   useEffect(() => {
     if (isOpen) {
       setDraftBg(backgroundSettings);
+      setDraftFilters(filterPreferences);
       setStatusMessage(null);
       setErrorMessage(null);
     }
-  }, [isOpen, backgroundSettings]);
+  }, [isOpen, backgroundSettings, filterPreferences]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -112,6 +125,11 @@ export function OptionsModal({
     setDraftBg(normalized);
     saveBackgroundSettings(normalized);
     onBackgroundSettingsChange(normalized);
+  }
+
+  function applyFilterUpdate(next: FilterPreferences) {
+    setDraftFilters(next);
+    onFilterPreferencesChange(next);
   }
 
   function handleExportProgress() {
@@ -262,6 +280,135 @@ export function OptionsModal({
                   });
                 }}
               />
+            </div>
+          </section>
+
+          <section className="options-section">
+            <h3 className="options-section-title">Default Filters</h3>
+
+            <div className="options-row">
+              <div className="options-row-copy">
+                <label
+                  htmlFor="checklist-category-select"
+                  className="options-label"
+                >
+                  Prime Checklist Category
+                </label>
+                <span className="options-hint">
+                  Starting category tab in Prime Tracking Overview
+                </span>
+              </div>
+              <select
+                id="checklist-category-select"
+                className="options-select"
+                data-active={draftFilters.checklistCategory !== 'all'}
+                value={draftFilters.checklistCategory}
+                onChange={(e) =>
+                  applyFilterUpdate({
+                    ...draftFilters,
+                    checklistCategory: e.target
+                      .value as ChecklistCategoryFilter,
+                  })
+                }
+              >
+                <option value="all">All</option>
+                <option value="warframes">Warframes</option>
+                <option value="primary">Primary</option>
+                <option value="secondary">Secondary</option>
+                <option value="melee">Melee</option>
+                <option value="archwing">Archwing</option>
+                <option value="others">Others</option>
+              </select>
+            </div>
+
+            <div className="options-row">
+              <div className="options-row-copy">
+                <label
+                  htmlFor="checklist-status-select"
+                  className="options-label"
+                >
+                  Prime Checklist Status
+                </label>
+                <span className="options-hint">
+                  Starting completion filter in Prime Tracking Overview
+                </span>
+              </div>
+              <select
+                id="checklist-status-select"
+                className="options-select"
+                value={draftFilters.checklistStatus}
+                data-active={draftFilters.checklistStatus !== 'all'}
+                onChange={(e) =>
+                  applyFilterUpdate({
+                    ...draftFilters,
+                    checklistStatus: e.target.value as CompletionFilter,
+                  })
+                }
+              >
+                <option value="all">All</option>
+                <option value="incomplete">Incomplete</option>
+                <option value="complete">Completed</option>
+              </select>
+            </div>
+
+            <div className="options-row">
+              <div className="options-row-copy">
+                <label
+                  htmlFor="armory-category-select"
+                  className="options-label"
+                >
+                  Armory Category
+                </label>
+                <span className="options-hint">
+                  Starting category filter in Armory
+                </span>
+              </div>
+              <select
+                id="armory-category-select"
+                className="options-select"
+                value={draftFilters.armoryCategory}
+                data-active={draftFilters.armoryCategory !== 'all'}
+                onChange={(e) =>
+                  applyFilterUpdate({
+                    ...draftFilters,
+                    armoryCategory: e.target.value as ArmoryCategoryFilter,
+                  })
+                }
+              >
+                <option value="all">All</option>
+                <option value="warframe">Warframe</option>
+                <option value="primary">Primary</option>
+                <option value="secondary">Secondary</option>
+                <option value="melee">Melee</option>
+                <option value="prime">Prime</option>
+              </select>
+            </div>
+
+            <div className="options-row">
+              <div className="options-row-copy">
+                <label htmlFor="armory-status-select" className="options-label">
+                  Armory Status
+                </label>
+                <span className="options-hint">
+                  Starting completion filter in Armory
+                </span>
+              </div>
+              <select
+                id="armory-status-select"
+                className="options-select"
+                value={draftFilters.armoryStatus}
+                data-active={draftFilters.armoryStatus !== 'all'}
+                onChange={(e) =>
+                  applyFilterUpdate({
+                    ...draftFilters,
+                    armoryStatus: e.target.value as CompletionFilter,
+                  })
+                }
+              >
+                <option value="all">All</option>
+                <option value="incomplete">Incomplete</option>
+                <option value="complete">Completed</option>
+              </select>
             </div>
           </section>
 

@@ -9,6 +9,7 @@ import { ActiveView, SidebarNav } from './components/SidebarNav';
 import { useTracker } from './hooks/useTracker';
 import { loadBackgroundSettings } from './utils/welcomBackground';
 import './styles/App.css';
+import { FilterPreferences, loadFilterPreferences, saveFilterPreferences } from './utils/filterPreferences';
 
 export function App() {
   const tracker = useTracker();
@@ -17,6 +18,12 @@ export function App() {
   const [revealKey, setRevealKey] = useState(0);
   const [bgSettings, setBgSettings] = useState(loadBackgroundSettings);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const [filterPreferences, setFilterPreferences] = useState<FilterPreferences>(loadFilterPreferences,);
+
+  function handleFilterPreferencesChange(next: FilterPreferences) {
+    setFilterPreferences(next);
+    saveFilterPreferences(next);
+  }
 
   return (
     <div className="app-shell">
@@ -69,6 +76,8 @@ export function App() {
             relicLookup={tracker.relicLookup}
             onSetPartQuantity={tracker.setPartQuantity}
             onToggleAllParts={tracker.toggleAllPartsForItem}
+            defaultCategory={filterPreferences.checklistCategory}
+            defaultStatus={filterPreferences.checklistStatus}
           />
         )}
 
@@ -78,6 +87,8 @@ export function App() {
             ownedPartsByItem={tracker.progress}
             onToggleMastered={tracker.toggleItemMastered}
             onTogglePartSlot={tracker.togglePartSlot}
+            defaultCategory={filterPreferences.armoryCategory}
+            defaultStatus={filterPreferences.armoryStatus}
           />
         )}
       </main>
@@ -89,6 +100,8 @@ export function App() {
         progress={tracker.progress}
         backgroundSettings={bgSettings}
         onBackgroundSettingsChange={setBgSettings}
+        filterPreferences={filterPreferences}
+        onFilterPreferencesChange={handleFilterPreferencesChange}
         onReloadCatalog={tracker.reloadCatalog}
         onImportProgress={tracker.importProgress}
         onClose={() => setIsOptionsOpen(false)}

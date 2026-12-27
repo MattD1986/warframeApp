@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { CategoryStat, isPrimeCompleted } from '../hooks/useTracker';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
-import { BucketCategory, PrimeItem, UserProgressMap } from '../types/warframe';
+import { PrimeItem, UserProgressMap } from '../types/warframe';
 import { getRelicsForPart } from '../utils/relicLookup';
 import { CategoryTabs } from './CategoryTabs';
 import { ChecklistHeader } from './Header';
-import { ChecklistToolbar, CompletionFilter } from './Toolbar';
+import { ChecklistToolbar } from './Toolbar';
 import { PrimeGrid } from './PrimeGrid';
 import { ComponentRelicGroup, RelicTopPanel } from './RelicTopPanel';
 import { scrollToTop } from '../utils/scroll';
+import type { ChecklistCategoryFilter, CompletionFilter } from '../utils/filterPreferences';
 import '../styles/ChecklistView.css';
 
 type RelicPanelSelection =
@@ -23,8 +24,6 @@ type RelicPanelSelection =
       groups: ComponentRelicGroup[];
     };
 
-type ChecklistTab = 'all' | BucketCategory;
-
 interface ChecklistViewProps {
   items: PrimeItem[];
   progress: UserProgressMap;
@@ -37,6 +36,8 @@ interface ChecklistViewProps {
     quantity: number,
   ) => void;
   onToggleAllParts: (item: PrimeItem) => void;
+  defaultCategory?: ChecklistCategoryFilter;
+  defaultStatus?: CompletionFilter;
 }
 
 export function ChecklistView({
@@ -47,11 +48,13 @@ export function ChecklistView({
   relicLookup = {},
   onSetPartQuantity,
   onToggleAllParts,
+  defaultCategory = 'all',
+  defaultStatus = 'all',
 }: ChecklistViewProps) {
-  const [activeTab, setActiveTab] = useState<ChecklistTab>('all');
+  const [activeTab, setActiveTab] = useState<ChecklistCategoryFilter>(defaultCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] =
-    useState<CompletionFilter>('all');
+    useState<CompletionFilter>(defaultStatus);
   const [panelSelection, setPanelSelection] =
     useState<RelicPanelSelection | null>(null);
 
