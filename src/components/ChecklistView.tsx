@@ -51,7 +51,7 @@ export function ChecklistView({
   const [activeTab, setActiveTab] = useState<ChecklistTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] =
-    useState<CompletionFilter>('incomplete');
+    useState<CompletionFilter>('all');
   const [panelSelection, setPanelSelection] =
     useState<RelicPanelSelection | null>(null);
 
