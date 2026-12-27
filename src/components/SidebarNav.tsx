@@ -30,7 +30,7 @@ export function SidebarNav({
         </span>
         <div className="sidebar-brand-text">
           <span className="sidebar-title">Warframe Tracker</span>
-          <span className="sidebar-subtitle">Warframe</span>
+          <span className="sidebar-version">v{__APP_VERSION__}</span>
         </div>
       </div>
 
