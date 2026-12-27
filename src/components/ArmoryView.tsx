@@ -18,6 +18,8 @@ type CategoryFilterKey =
   | 'melee'
   | 'prime';
 
+type MasteryFilter = 'all' | 'mastered' | 'unmastered';
+
 const CATEGORY_FILTERS: { key: CategoryFilterKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'warframe', label: 'Warframe' },
@@ -49,7 +51,7 @@ export function ArmoryView({
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] =
     useState<CompletionFilter>(defaultStatus);
-
+const [onlyUnmastered, setOnlyUnmastered] = useState(false)
   const isItemComplete = useCallback(
     (item: ArmoryItem) => {
       if (item.mastered) return true;
@@ -87,10 +89,12 @@ export function ArmoryView({
       if (selectedCategory === 'secondary' && !item.flags.secondary)
         return false;
       if (selectedCategory === 'melee' && !item.flags.melee) return false;
+      if (onlyUnmastered && item.mastered) return false;
+      
 
       return true;
     });
-  }, [items, isItemComplete, searchQuery, statusFilter, selectedCategory]);
+  }, [items, isItemComplete, searchQuery, statusFilter, selectedCategory, onlyUnmastered]);
 
   return (
     <section className="armory-view">
@@ -124,7 +128,22 @@ export function ArmoryView({
 
       <div className="armory-lines__header" role="row">
         <span className="armory-lines__col-name">Name</span>
-        <span className="armory-lines__col-mastered">Mastered</span>
+        <button
+          type="button"
+          className={`armory-lines__col-mastered armory-header-filter ${onlyUnmastered ? 'is-active' : ''}`}
+          aria-pressed={onlyUnmastered}
+          title={
+            onlyUnmastered
+              ? 'Showing unmastered only — click to show all'
+              : 'Click to filter to unmastered items'
+          }
+          onClick={() => setOnlyUnmastered((prev) => !prev)}
+        >
+          <span>Mastery</span>
+          <span className="armory-header-filter__sub">
+            {onlyUnmastered ? 'Unmastered' : 'All'}
+          </span>
+        </button>
         <span className="armory-lines__col-components">Components</span>
       </div>
 
