@@ -1,0 +1,50 @@
+name: Notify Discord on Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord release embed
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          node -e '
+            const rawBody = process.env.RELEASE_BODY || "No release notes provided.";
+            const description = rawBody.length > 1500
+              ? rawBody.slice(0, 1497) + "..."
+              : rawBody;
+            const title = process.env.RELEASE_NAME
+              ? `${process.env.RELEASE_NAME} (${process.env.RELEASE_TAG})`
+              : `New Release ${process.env.RELEASE_TAG}`;
+
+            const payload = {
+              username: "Warframe Tracker",
+              content: "A new version is out!",
+              embeds: [
+                {
+                  title,
+                  url: process.env.RELEASE_URL,
+                  description,
+                  color: 16497444
+                }
+              ]
+            };
+
+            fetch(process.env.WEBHOOK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            }).then((res) => {
+              if (!res.ok) {
+                throw new Error(`Discord webhook failed with status ${res.status}`);
+              }
+            });
+          '
