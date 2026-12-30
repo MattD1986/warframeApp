@@ -1,14 +1,28 @@
-import { BucketCategory } from './warframe';
+export type GearBucket =
+  | 'warframes'
+  | 'primary'
+  | 'secondary'
+  | 'melee'
+  | 'archwing'
+  | 'necramech'
+  | 'zaw'
+  | 'others';
 
-export type DataBucket = BucketCategory | 'relics' | 'resources';
+export type DataBucket = GearBucket | 'relics' | 'resources';
 
-export const DATA_BUCKETS: DataBucket[] = [
+export const GEAR_BUCKETS: GearBucket[] = [
   'warframes',
   'primary',
   'secondary',
   'melee',
   'archwing',
+  'necramech',
+  'zaw',
   'others',
+];
+
+export const DATA_BUCKETS: DataBucket[] = [
+  ...GEAR_BUCKETS,
   'relics',
   'resources',
 ];

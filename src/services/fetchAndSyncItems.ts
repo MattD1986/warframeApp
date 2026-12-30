@@ -1,5 +1,5 @@
-import { DataBucket } from '../types/buckets';
-import { BucketCategory, CatalogCache, PrimeItem } from '../types/warframe';
+import type { ArmoryItem, CatalogCache } from '../types/armory';
+import type { DataBucket, GearBucket } from '../types/buckets';
 import { normalizeComponents } from '../utils/partNaming';
 import { loadCachedCatalog, saveCachedCatalog } from './storageService';
 
@@ -10,10 +10,9 @@ const NECRAMECH_PATH_RE = /\/Lotus\/Powersuits\/EntratiMech\//i;
 const ZAW_TIP_PATH_RE = /\/ModularMelee[^/]*\/Tips?\//i;
 
 export type GearBucketKind = 'gear' | 'resources';
-export type ArmoryBucket = DataBucket | 'necramech' | 'zaw';
 
 export interface GearBucketEndpointConfig {
-  bucket: ArmoryBucket;
+  bucket: DataBucket;
   kind: GearBucketKind;
   urls: string[];
   enabled: boolean;
@@ -124,8 +123,8 @@ export function isZawItem(
 
 export function classifyBucket(
   item: RawWarframeItem,
-  defaultBucket: ArmoryBucket,
-): ArmoryBucket {
+  defaultBucket: GearBucket,
+): GearBucket {
   const uniqueName = item.uniqueName ?? '';
 
   if (NECRAMECH_PATH_RE.test(uniqueName)) {
@@ -154,8 +153,8 @@ export function isPrimeItem(
 
 async function fetchGearUrl(
   url: string,
-  defaultBucket: ArmoryBucket,
-): Promise<PrimeItem[]> {
+  defaultBucket: GearBucket,
+): Promise<ArmoryItem[]> {
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} fetching ${url}`);
@@ -178,17 +177,18 @@ async function fetchGearUrl(
         uniqueName: item.uniqueName!,
         name: cleanName,
         category: item.category ?? bucket,
-        bucket: bucket as BucketCategory,
+        bucket,
         prime: isPrimeItem(item),
         vaulted: item.vaulted,
         components: normalizeComponents(item.components, cleanName),
-      } as PrimeItem;
+      };
     });
 }
 
 async function fetchFreshCatalog(): Promise<CatalogCache> {
   const gearConfigs = GEAR_BUCKET_CONFIGS.filter(
-    (cfg) => cfg.kind === 'gear' && cfg.enabled && cfg.urls.length > 0,
+    (cfg): cfg is GearBucketEndpointConfig & { bucket: GearBucket } =>
+      cfg.kind === 'gear' && cfg.enabled && cfg.urls.length > 0,
   );
 
   const tasks = gearConfigs.flatMap((cfg) =>
@@ -199,7 +199,7 @@ async function fetchFreshCatalog(): Promise<CatalogCache> {
 
   const freshCache: CatalogCache = {
     updatedAt: new Date().toISOString(),
-    items: results.flat()
+    items: results.flat(),
   };
 
   await saveCachedCatalog(freshCache);
@@ -229,4 +229,4 @@ export async function syncCatalog(
   }
 }
 
-export const syncPrimeCatalog = syncCatalog
+export const syncPrimeCatalog = syncCatalog;

@@ -1,4 +1,6 @@
-import { PrimeComponent } from './warframe';
+import type { GearBucket } from './buckets';
+
+export type BucketCategory = GearBucket;
 
 export type ArmoryCategoryFlag =
   | 'warframe'
@@ -6,6 +8,8 @@ export type ArmoryCategoryFlag =
   | 'secondary'
   | 'melee'
   | 'archwing'
+  | 'necramech'
+  | 'zaw'
   | 'other';
 
 export interface ArmoryFlags {
@@ -15,13 +19,33 @@ export interface ArmoryFlags {
   secondary: boolean;
   melee: boolean;
   archwing: boolean;
+  necramech: boolean;
+  zaw: boolean;
   other: boolean;
 }
 
-export interface ArmoryItem {
-  id: string;
+export interface ArmoryComponent {
+  uniqueName: string;
   name: string;
-  mastered: boolean;
-  components: PrimeComponent[];
-  flags: ArmoryFlags;
+  itemCount: number;
 }
+
+export interface ArmoryItem {
+  uniqueName: string;
+  name: string;
+  category: string;
+  bucket: GearBucket;
+  prime?: boolean;
+  vaulted?: boolean;
+  components: ArmoryComponent[];
+  flags?: ArmoryFlags;
+}
+
+export interface CatalogCache {
+  updatedAt: string;
+  items: ArmoryItem[];
+}
+
+// Temporary aliases while migrating existing imports
+export type PrimeComponent = ArmoryComponent;
+export type PrimeItem = ArmoryItem;
