@@ -1,24 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { saveUserProgress, loadUserProgress } from '../services/storageService';
-import { syncCatalog, syncRelicsLookup } from '../services/warframeApi';
-import { RelicLookupMap } from '../types/relics';
-import { BucketCategory, PrimeItem, UserProgressMap } from '../types/warframe';
+import { syncCatalog } from '../services/fetchAndSyncItems';
+import { syncRelicsLookup } from '../services/fetchAndSyncRelics';
+import type { ArmoryItem } from '../types/armory';
+import type { GearBucket } from '../types/buckets';
+import type { MasteryMap, UserProgressMap } from '../types/progress';
+import type { RelicLookupMap } from '../types/relics';
 import { buildArmoryItems } from '../utils/armoryMapper';
 import { groupComponents } from '../utils/componentGrouping';
 
 export interface CategoryStat {
-  key: BucketCategory;
+  key: GearBucket;
   label: string;
   completed: number;
   total: number;
 }
 
-export const CATEGORY_ORDER: { key: BucketCategory; label: string }[] = [
+export const CATEGORY_ORDER: { key: GearBucket; label: string }[] = [
   { key: 'warframes', label: 'Warframes' },
   { key: 'primary', label: 'Primary' },
   { key: 'secondary', label: 'Secondary' },
   { key: 'melee', label: 'Melee' },
   { key: 'archwing', label: 'Archwing' },
+  { key: 'necramech', label: 'Necramech' },
+  { key: 'zaw', label: 'Zaw' },
   { key: 'others', label: 'Others' },
 ];
 
@@ -30,12 +35,12 @@ const EXCLUDED_PRIME_NAMES = new Set([
   'war prime',
 ]);
 
-function isExcludedPrimeItem(item: PrimeItem): boolean {
+function isExcludedPrimeItem(item: ArmoryItem): boolean {
   return EXCLUDED_PRIME_NAMES.has(item.name.trim().toLowerCase());
 }
 
 export function isPrimeCompleted(
-  item: PrimeItem,
+  item: ArmoryItem,
   itemProgress: Record<string, number> | undefined,
 ): boolean {
   if (item.components.length === 0) return false;
@@ -45,10 +50,10 @@ export function isPrimeCompleted(
 }
 
 export function useTracker() {
-  const [allCatalogItems, setAllCatalogItems] = useState<PrimeItem[]>([]);
+  const [allCatalogItems, setAllCatalogItems] = useState<ArmoryItem[]>([]);
   const [relicLookup, setRelicLookup] = useState<RelicLookupMap>({});
   const [progress, setProgress] = useState<UserProgressMap>({});
-  const [mastered, setMastered] = useState<Record<string, boolean>>({});
+  const [mastered, setMastered] = useState<MasteryMap>({});
   const [isLoading, setIsLoading] = useState(true);
   const [syncSource, setSyncSource] = useState<'network' | 'cache' | null>(
     null,
@@ -77,7 +82,7 @@ export function useTracker() {
       setSyncSource(source);
       setLastUpdated(catalog.updatedAt);
       setWarning(syncWarning);
-      
+
       try {
         const relicsResult = await syncRelicsLookup();
         setRelicLookup(relicsResult.lookup);
@@ -131,7 +136,7 @@ export function useTracker() {
   );
 
   const toggleAllPartsForItem = useCallback(
-    async (item: PrimeItem) => {
+    async (item: ArmoryItem) => {
       const currentlyComplete = isPrimeCompleted(
         item,
         progress[item.uniqueName],
@@ -161,7 +166,12 @@ export function useTracker() {
   );
 
   const togglePartSlot = useCallback(
-    (itemUniqueName: string, partUniqueName: string, slotIndex: number, maxCount?: number) => {
+    (
+      itemUniqueName: string,
+      partUniqueName: string,
+      slotIndex: number,
+      maxCount?: number,
+    ) => {
       setProgress((prev) => {
         const currentQty = prev[itemUniqueName]?.[partUniqueName] ?? 0;
         const isChecked = slotIndex < currentQty;
@@ -191,7 +201,7 @@ export function useTracker() {
 
   const toggleItemMastered = useCallback(
     (itemUniqueName: string, nextMastered: boolean) => {
-      const updatedMastered: Record<string, boolean> = {
+      const updatedMastered: MasteryMap = {
         ...mastered,
         [itemUniqueName]: nextMastered,
       };
@@ -215,43 +225,44 @@ export function useTracker() {
           ...progress,
           [itemUniqueName]: nextParts,
         };
-        setProgress(updatedProgress)
+        setProgress(updatedProgress);
       }
 
       setMastered(updatedMastered);
-      
+
       void saveUserProgress(updatedProgress, updatedMastered).catch((err) => {
-          setWarning(`Failed to save progress locally: ${String(err)}`);
-        });
+        setWarning(`Failed to save progress locally: ${String(err)}`);
+      });
     },
-    [allCatalogItems, mastered, progress]
+    [allCatalogItems, mastered, progress],
   );
 
   const primeItems = useMemo(
     () =>
       allCatalogItems.filter(
-        (item) => /\bPrime\b/i.test(item.name) && !isExcludedPrimeItem(item),
+        (item) => Boolean(item.prime) && !isExcludedPrimeItem(item),
       ),
     [allCatalogItems],
   );
 
   const armoryItems = useMemo(
     () => buildArmoryItems(allCatalogItems, mastered),
-    [allCatalogItems, mastered]
-  )
+    [allCatalogItems, mastered],
+  );
 
   const { completedPrimes, categoryStats } = useMemo(() => {
     let totalCompleted = 0;
 
-    const counts: Record<BucketCategory, { completed: number; total: number }> =
-      {
-        warframes: { completed: 0, total: 0 },
-        primary: { completed: 0, total: 0 },
-        secondary: { completed: 0, total: 0 },
-        melee: { completed: 0, total: 0 },
-        archwing: { completed: 0, total: 0 },
-        others: { completed: 0, total: 0 },
-      };
+    const counts: Record<GearBucket, { completed: number; total: number }> = {
+      warframes: { completed: 0, total: 0 },
+      primary: { completed: 0, total: 0 },
+      secondary: { completed: 0, total: 0 },
+      melee: { completed: 0, total: 0 },
+      archwing: { completed: 0, total: 0 },
+      necramech: { completed: 0, total: 0 },
+      zaw: { completed: 0, total: 0 },
+      others: { completed: 0, total: 0 },
+    };
 
     for (const item of primeItems) {
       const bucket = counts[item.bucket];
@@ -295,4 +306,4 @@ export function useTracker() {
   };
 }
 
-export const usePrimeTracker = useTracker
+export const usePrimeTracker = useTracker;
