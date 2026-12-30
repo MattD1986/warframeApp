@@ -6,14 +6,14 @@ import {
   writeTextFile,
 } from '@tauri-apps/plugin-fs';
 
-import { CatalogCache, UserProgressFile } from '../types/warframe';
-import { RelicsCache } from '../types/relics';
+import type { CatalogCache } from '../types/armory';
+import type { UserProgressFile } from '../types/progress';
+import type { RelicsCache } from '../types/relics';
 
 const CATALOG_FILE = 'catalog-cache.json';
 const PROGRESS_FILE = 'user-progress.json';
-//FS_OPTS = fylesystem options
-const FS_OPTS = { baseDir: BaseDirectory.AppLocalData };
 const RELICS_CACHE_FILE = 'relics-cache.json';
+const FS_OPTS = { baseDir: BaseDirectory.AppLocalData };
 
 async function ensureAppLocalDataDir(): Promise<void> {
   const dirExists = await exists('', FS_OPTS);
@@ -74,31 +74,9 @@ export async function loadUserProgress(): Promise<UserProgressFile> {
   }
 }
 
-export async function loadCachedRelics(): Promise<RelicsCache | null> {
-  try {
-    const fileExists = await exists(RELICS_CACHE_FILE, {
-      baseDir: BaseDirectory.AppLocalData,
-    });
-    if (!fileExists) return null;
-
-    const raw = await readTextFile(RELICS_CACHE_FILE, {
-      baseDir: BaseDirectory.AppLocalData,
-    });
-    const parsed = JSON.parse(raw) as RelicsCache;
-
-    if (!parsed || typeof parsed.lookup !== 'object' || !parsed.lookup) {
-      return null;
-    }
-
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
 export async function saveUserProgress(
   owned: UserProgressFile['owned'],
-  mastered: Record<string, boolean> = {},
+  mastered: UserProgressFile['mastered'] = {},
 ): Promise<UserProgressFile> {
   const payload: UserProgressFile = {
     version: 2,
@@ -111,8 +89,26 @@ export async function saveUserProgress(
   return payload;
 }
 
+export async function loadCachedRelics(): Promise<RelicsCache | null> {
+  try {
+    await ensureAppLocalDataDir();
+    const fileExists = await exists(RELICS_CACHE_FILE, FS_OPTS);
+    if (!fileExists) return null;
+
+    const raw = await readTextFile(RELICS_CACHE_FILE, FS_OPTS);
+    const parsed = JSON.parse(raw) as RelicsCache;
+
+    if (!parsed || typeof parsed.lookup !== 'object' || !parsed.lookup) {
+      return null;
+    }
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export async function saveCachedRelics(cache: RelicsCache): Promise<void> {
-  await writeTextFile(RELICS_CACHE_FILE, JSON.stringify(cache), {
-    baseDir: BaseDirectory.AppLocalData,
-  });
+  await ensureAppLocalDataDir();
+  await writeTextFile(RELICS_CACHE_FILE, JSON.stringify(cache), FS_OPTS);
 }
