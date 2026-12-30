@@ -1,23 +1,34 @@
-import { ArmoryItem } from "../types/armory";
-import { PrimeItem } from "../types/warframe";
+import { ArmoryFlags, ArmoryItem } from '../types/armory';
+import { MasteryMap } from '../types/progress';
+
+export interface ArmoryViewItem extends ArmoryItem {
+  id: string;
+  mastered: boolean;
+  flags: ArmoryFlags;
+}
 
 export function buildArmoryItems(
-    items: PrimeItem[],
-    mastered: Record<string, boolean>,
-): ArmoryItem[]{
-    return items.map((item) => ({
+  items: ArmoryItem[],
+  mastered: MasteryMap = {},
+): ArmoryViewItem[] {
+  return items.map((item) => {
+    const flags: ArmoryFlags = item.flags ?? {
+      isPrime: Boolean(item.prime),
+      warframe: item.bucket === 'warframes',
+      primary: item.bucket === 'primary',
+      secondary: item.bucket === 'secondary',
+      melee: item.bucket === 'melee',
+      archwing: item.bucket === 'archwing',
+      necramech: item.bucket === 'necramech',
+      zaw: item.bucket === 'zaw',
+      other: item.bucket === 'others',
+    };
+
+    return {
+      ...item,
       id: item.uniqueName,
-      name: item.name,
       mastered: Boolean(mastered[item.uniqueName]),
-      components: item.components,
-      flags: {
-        isPrime: /\bPrime\b/i.test(item.name),
-        warframe: item.bucket === 'warframes',
-        primary: item.bucket === 'primary',
-        secondary: item.bucket === 'secondary',
-        melee: item.bucket === 'melee',
-        archwing: item.bucket === 'archwing',
-        other: item.bucket === 'others',
-      },
-    }));
+      flags,
+    };
+  });
 }
