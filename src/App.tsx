@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ApiSyncToast } from './components/ApiSyncToast';
 import { AppBackground } from './components/AppBackground';
 import { ArmoryView } from './components/ArmoryView';
-import { ChecklistView } from './components/ChecklistView';
+import { ChecklistView } from './components/PrimeArmory';
 import { MasteryOverviewCard } from './components/MasteryOverviewCard';
 import { OptionsModal } from './components/OptionsModal';
 import { ActiveView, SidebarNav } from './components/SidebarNav';
@@ -72,7 +72,6 @@ export function App() {
             items={tracker.items}
             progress={tracker.progress}
             categoryStats={tracker.categoryStats}
-            completedPrimes={tracker.completedPrimes}
             relicLookup={tracker.relicLookup}
             onSetPartQuantity={tracker.setPartQuantity}
             onToggleAllParts={tracker.toggleAllPartsForItem}
