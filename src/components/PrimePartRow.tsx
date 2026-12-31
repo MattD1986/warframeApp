@@ -1,5 +1,5 @@
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
-import { PrimeComponent } from '../types/armory';
+import type { ArmoryComponent } from '../types/armory';
 import { getRelicsForPart } from '../utils/relicLookup';
 import { PartStepper } from './PartStepper';
 import { RelicIconButton } from './RelicIconButton';
@@ -7,7 +7,7 @@ import '../styles/PrimePartRow.css';
 
 interface PrimePartRowProps {
   primeItemName: string;
-  part: PrimeComponent;
+  part: ArmoryComponent;
   ownedCount: number;
   relicLookup: RelicLookupMap;
   onSetQuantity: (partUniqueName: string, quantity: number) => void;
