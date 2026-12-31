@@ -1,7 +1,7 @@
-import type { BucketCategory } from '../types/warframe';
+import type { GearBucket } from '../types/buckets';
 
 export type CompletionFilter = 'all' | 'complete' | 'incomplete';
-export type ChecklistCategoryFilter = 'all' | BucketCategory;
+export type ChecklistCategoryFilter = 'all' | GearBucket;
 export type ArmoryCategoryFilter =
   | 'all'
   | 'warframe'

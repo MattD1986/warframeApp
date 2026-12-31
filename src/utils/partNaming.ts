@@ -1,4 +1,4 @@
-import { PrimeComponent } from '../types/warframe';
+import { PrimeComponent } from '../types/armory';
 
 interface RawComponentInput {
   uniqueName?: string;

@@ -1,4 +1,4 @@
-import { UserProgressFile, UserProgressMap } from '../types/warframe';
+import { UserProgressFile, UserProgressMap } from '../types/progress';
 
 export interface ProgressBackupPayload {
   version: number;
