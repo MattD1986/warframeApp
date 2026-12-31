@@ -33,7 +33,7 @@ export function PrimeGrid({
 }: PrimeGridProps) {
   if (items.length === 0) {
     return (
-      <p className="empty-state">No Prime items match your current filter.</p>
+      <p className="empty-state">No items match your current filter.</p>
     );
   }
 
