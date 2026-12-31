@@ -1,11 +1,11 @@
 import { isPrimeCompleted } from '../hooks/useTracker';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
-import { PrimeItem } from '../types/warframe';
+import { ArmoryItem } from '../types/armory';
 import { PrimePartRow } from './PrimePartRow';
 import '../styles/PrimeItemCard.css';
 
 interface PrimeItemCardProps {
-  item: PrimeItem;
+  item: ArmoryItem;
   itemProgress: Record<string, number> | undefined;
   categoryLabel?: string;
   showCategoryBadge: boolean;
@@ -14,10 +14,10 @@ interface PrimeItemCardProps {
     partUniqueName: string,
     quantity: number,
   ) => void;
-  onToggleAllParts: (item: PrimeItem) => void;
+  onToggleAllParts: (item: ArmoryItem) => void;
   relicLookup?: RelicLookupMap;
   onSelectPartRelics?: (partName: string, relics: RelicDropInfo[]) => void;
-  onSelectItemRelics?: (item: PrimeItem) => void;
+  onSelectItemRelics?: (item: ArmoryItem) => void;
 }
 
 export function PrimeItemCard({

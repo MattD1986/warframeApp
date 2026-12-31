@@ -1,9 +1,9 @@
 import { memo } from 'react';
-import { ArmoryItem } from '../types/armory';
+import type { ArmoryViewItem } from '../utils/armoryMapper';
 import { groupComponents } from '../utils/componentGrouping';
 
 interface ArmoryLineProps {
-  item: ArmoryItem;
+  item: ArmoryViewItem;
   ownedParts: Record<string, number>;
   onToggleMastered: (itemId: string, nextMastered: boolean) => void;
   onTogglePartSlot: (itemId: string, partId: string, slotIndex: number, needed: number) => void;

@@ -1,5 +1,5 @@
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { UserProgressMap } from '../types/warframe';
+import { UserProgressMap } from '../types/progress';
 import { formatCatalogDate } from '../utils/dateFormat';
 import {
   BackgroundSettings,

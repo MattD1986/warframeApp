@@ -1,8 +1,8 @@
 import { CategoryStat } from '../hooks/useTracker';
-import { BucketCategory } from '../types/warframe';
+import type { GearBucket } from '../types/buckets';
 import '../styles/CategoryTabs.css';
 
-export type CategoryTabKey = 'all' | BucketCategory;
+export type CategoryTabKey = 'all' | GearBucket;
 
 interface CategoryTabsProps {
   categories: CategoryStat[];

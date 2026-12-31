@@ -1,10 +1,11 @@
-import { PrimeItem, UserProgressMap } from '../types/warframe';
+import { UserProgressMap } from '../types/progress';
 import { PrimeItemCard } from './PrimeItemCard';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
 import '../styles/PrimeGrid.css';
+import { ArmoryItem } from '../types/armory';
 
 interface PrimeGridProps {
-  items: PrimeItem[];
+  items: ArmoryItem[];
   progress: UserProgressMap;
   categoryLabelMap: Record<string, string>;
   showCategoryBadges: boolean;
@@ -14,9 +15,9 @@ interface PrimeGridProps {
     partUniqueName: string,
     quantity: number,
   ) => void;
-  onToggleAllParts: (item: PrimeItem) => void;
+  onToggleAllParts: (item: ArmoryItem) => void;
   onSelectPartRelics?: (partName: string, relics: RelicDropInfo[]) => void;
-  onSelectItemRelics?: (item: PrimeItem) => void;
+  onSelectItemRelics?: (item: ArmoryItem) => void;
 }
 
 export function PrimeGrid({

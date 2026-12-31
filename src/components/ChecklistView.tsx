@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { CategoryStat, isPrimeCompleted } from '../hooks/useTracker';
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
-import { PrimeItem, UserProgressMap } from '../types/warframe';
+import { UserProgressMap } from '../types/progress';
+import { ArmoryItem } from '../types/armory';
 import { getRelicsForPart } from '../utils/relicLookup';
 import { CategoryTabs } from './CategoryTabs';
 import { ChecklistHeader } from './Header';
@@ -25,7 +26,7 @@ type RelicPanelSelection =
     };
 
 interface ChecklistViewProps {
-  items: PrimeItem[];
+  items: ArmoryItem[];
   progress: UserProgressMap;
   categoryStats: CategoryStat[];
   completedPrimes: number;
@@ -35,7 +36,7 @@ interface ChecklistViewProps {
     partUniqueName: string,
     quantity: number,
   ) => void;
-  onToggleAllParts: (item: PrimeItem) => void;
+  onToggleAllParts: (item: ArmoryItem) => void;
   defaultCategory?: ChecklistCategoryFilter;
   defaultStatus?: CompletionFilter;
 }
@@ -67,7 +68,7 @@ export function ChecklistView({
     scrollToTop();
   }
 
-  function handleSelectItemRelics(item: PrimeItem) {
+  function handleSelectItemRelics(item: ArmoryItem) {
     const groups: ComponentRelicGroup[] = item.components.map((part) => ({
       componentName: part.name,
       relics: getRelicsForPart(relicLookup, item.name, part.name),

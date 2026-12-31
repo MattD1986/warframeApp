@@ -1,5 +1,5 @@
 import { RelicDropInfo, RelicLookupMap } from '../types/relics';
-import { PrimeComponent } from '../types/warframe';
+import { PrimeComponent } from '../types/armory';
 import { getRelicsForPart } from '../utils/relicLookup';
 import { PartStepper } from './PartStepper';
 import { RelicIconButton } from './RelicIconButton';

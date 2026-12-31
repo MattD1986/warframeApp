@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ArmoryItem } from '../types/armory';
+import type { ArmoryViewItem } from '../utils/armoryMapper';
 import { ArmoryLine } from './ArmoryLine';
 import '../styles/ArmoryView.css';
 import { ChecklistToolbar } from './Toolbar';
@@ -28,7 +28,7 @@ const CATEGORY_FILTERS: { key: CategoryFilterKey; label: string }[] = [
 ];
 
 interface ArmoryViewProps {
-  items: ArmoryItem[];
+  items: ArmoryViewItem[];
   ownedPartsByItem: Record<string, Record<string, number>>;
   defaultCategory?: ArmoryCategoryFilter;
   defaultStatus?: CompletionFilter;
@@ -51,7 +51,7 @@ export function ArmoryView({
     useState<CompletionFilter>(defaultStatus);
 const [onlyUnmastered, setOnlyUnmastered] = useState(false)
   const isItemComplete = useCallback(
-    (item: ArmoryItem) => {
+    (item: ArmoryViewItem) => {
       if (item.mastered) return true;
       if (item.components.length === 0) return false;
       const owned = ownedPartsByItem[item.id] ?? {};
