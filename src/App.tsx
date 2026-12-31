@@ -10,6 +10,7 @@ import { useTracker } from './hooks/useTracker';
 import { loadBackgroundSettings } from './utils/welcomBackground';
 import './styles/App.css';
 import { FilterPreferences, loadFilterPreferences, saveFilterPreferences } from './utils/filterPreferences';
+import { HomeScreen } from './components/HomeScreen';
 
 export function App() {
   const tracker = useTracker();
@@ -58,13 +59,7 @@ export function App() {
         />
 
         {activeView === 'overview' && (
-          <MasteryOverviewCard
-            ready={toastDone}
-            revealKey={revealKey}
-            totalPrimes={tracker.items.length}
-            completedPrimes={tracker.completedPrimes}
-            categoryStats={tracker.categoryStats}
-          />
+          <HomeScreen />
         )}
 
         {activeView === 'checklist' && (
